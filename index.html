@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PLAYALIFE | Rentas Vacacionales Mazatlán</title>
+    
+    <!-- Tailwind CSS para los estilos -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React y Babel para procesar el código en el navegador -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        body { font-family: 'Inter', sans-serif; }
+        
+        @keyframes fade-in-up {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up { animation: fade-in-up 1s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        
+        @keyframes opacity {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .animate-fade-in { animation: opacity 1.2s ease-out forwards; }
+        
+        .logo-letter-e {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .logo-bar {
+            height: 1px;
+            width: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Componente de Icono para usar Lucide de forma sencilla en React Standalone
+        const Icon = ({ name, size = 24, color = "currentColor", className = "" }) => {
+            useEffect(() => {
+                if (window.lucide) {
+                    window.lucide.createIcons();
+                }
+            }, [name]);
+            return <i data-lucide={name} className={className} style={{ width: size, height: size, color }}></i>;
+        };
+
+        const Logo = ({ scrolled }) => (
+            <div className={`flex items-center tracking-[0.2em] font-light text-2xl ${scrolled ? 'text-black' : 'text-white'}`}>
+                <span>PL</span>
+                <span className="relative">A</span>
+                <span>Y</span>
+                <span>A</span>
+                <span>LIF</span>
+                <div className="logo-letter-e ml-1">
+                    <div className={`logo-bar ${scrolled ? 'bg-black' : 'bg-[#C5A47E]'}`}></div>
+                    <div className={`logo-bar ${scrolled ? 'bg-black' : 'bg-[#C5A47E]'}`}></div>
+                    <div className={`logo-bar ${scrolled ? 'bg-black' : 'bg-[#C5A47E]'}`}></div>
+                </div>
+            </div>
+        );
+
+        const App = () => {
+            const [isMenuOpen, setIsMenuOpen] = useState(false);
+            const [isScrolled, setIsScrolled] = useState(false);
+            const [activeFaq, setActiveFaq] = useState(null);
+            const [formData, setFormData] = useState({
+                arrival: '', departure: '', guests: '1', budget: '', zone: ''
+            });
+
+            const WHATSAPP_NUMBER = "526691960759";
+
+            useEffect(() => {
+                const handleScroll = () => setIsScrolled(window.scrollY > 50);
+                window.addEventListener('scroll', handleScroll);
+                if (window.lucide) window.lucide.createIcons();
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+
+            const handleFormSubmit = (e) => {
+                e.preventDefault();
+                const msg = `¡Hola PLAYALIFE! Busco departamento en Mazatlán.\nLlegada: ${formData.arrival}\nSalida: ${formData.departure}\nPersonas: ${formData.guests}\nPresupuesto: ${formData.budget}\nZona: ${formData.zone}`;
+                window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+            };
+
+            const properties = [
+                { id: 1, name: "Ocean View Penthouse", zone: "Malecón", price: "$3,500", guests: "6", img: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&q=80&w=600" },
+                { id: 2, name: "Marina Sunset Villa", zone: "Marina Mazatlán", price: "$5,200", guests: "8", img: "https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?auto=format&fit=crop&q=80&w=600" },
+                { id: 3, name: "Zona Dorada Chic Loft", zone: "Zona Dorada", price: "$2,100", guests: "2", img: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&q=80&w=600" }
+            ];
+
+            const faqs = [
+                { q: "¿Cuál es la estancia mínima?", a: "Solicitamos un mínimo de 3 noches de estancia." },
+                { q: "¿Cómo se realiza la reserva?", a: "Puedes pagar el 50% de anticipo vía transferencia. El resto se liquida 48 horas antes de tu llegada." },
+                { q: "¿Se requiere depósito de seguridad?", a: "Sí, es reembolsable tras la inspección de salida." }
+            ];
+
+            return (
+                <div className="min-h-screen bg-white">
+                    {/* NAV */}
+                    <nav className={`fixed w-full z-50 transition-all duration-500 ${isScrolled ? 'bg-white shadow-lg py-2' : 'bg-transparent py-6 text-white'}`}>
+                        <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
+                            <Logo scrolled={isScrolled} />
+                            <div className="hidden md:flex gap-10 font-light tracking-widest text-sm">
+                                <a href="#inicio" className="hover:text-[#C5A47E]">INICIO</a>
+                                <a href="#destacados" className="hover:text-[#C5A47E]">DEPARTAMENTOS</a>
+                                <a href="#faq" className="hover:text-[#C5A47E]">AYUDA</a>
+                            </div>
+                            <button className={`hidden md:block px-8 py-2 rounded-full font-semibold border ${isScrolled ? 'bg-black text-white border-black' : 'border-white text-white'}`}>RESERVAR</button>
+                            <button className="md:hidden" onClick={() => setIsMenuOpen(!isMenuOpen)}>
+                                <Icon name={isMenuOpen ? "x" : "menu"} />
+                            </button>
+                        </div>
+                    </nav>
+
+                    {/* HERO */}
+                    <section id="inicio" className="relative h-[90vh] flex items-center justify-center overflow-hidden bg-black">
+                        <img src="https://images.unsplash.com/photo-1582967788606-a171c1080cb0?auto=format&fit=crop&q=80&w=1600" className="absolute inset-0 w-full h-full object-cover opacity-50" />
+                        <div className="relative z-10 text-center text-white px-4">
+                            <span className="tracking-[0.5em] text-[#C5A47E] font-bold uppercase text-sm animate-fade-in block mb-4">Bienvenido a la Perla del Pacífico</span>
+                            <h1 className="text-6xl md:text-8xl font-bold mb-8 animate-fade-in-up tracking-tighter">VIVE <span className="text-[#C5A47E]">PLAYALIFE</span></h1>
+                            <p className="text-xl md:text-2xl font-light max-w-2xl mx-auto mb-10">Hospedajes de lujo curados para una experiencia sofisticada en Mazatlán.</p>
+                            <a href="#reservar" className="bg-[#C5A47E] text-black px-10 py-4 rounded-full text-lg font-bold hover:scale-105 transition-transform inline-block">BUSCAR DISPONIBILIDAD</a>
+                        </div>
+                    </section>
+
+                    {/* FORM */}
+                    <section id="reservar" className="relative z-20 py-20 px-4">
+                        <div className="max-w-6xl mx-auto bg-white rounded-[2rem] shadow-2xl p-8 md:p-14 border border-slate-100">
+                            <h2 className="text-3xl md:text-4xl font-bold text-black italic mb-12 uppercase tracking-tight">ENCUENTRA TU ESTANCIA PERFECTA</h2>
+                            <form onSubmit={handleFormSubmit} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
+                                <div className="space-y-2">
+                                    <label className="text-xs font-bold uppercase text-slate-500">Llegada</label>
+                                    <input type="date" required className="w-full p-4 bg-slate-50 border-b-2 outline-none focus:border-[#C5A47E]" onChange={e => setFormData({...formData, arrival: e.target.value})} />
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="text-xs font-bold uppercase text-slate-500">Salida</label>
+                                    <input type="date" required className="w-full p-4 bg-slate-50 border-b-2 outline-none focus:border-[#C5A47E]" onChange={e => setFormData({...formData, departure: e.target.value})} />
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="text-xs font-bold uppercase text-slate-500">Personas</label>
+                                    <select className="w-full p-4 bg-slate-50 border-b-2 outline-none" onChange={e => setFormData({...formData, guests: e.target.value})}>
+                                        <option value="1">1 Persona</option><option value="2">2 Personas</option><option value="4">4 Personas</option><option value="6+">6+ Personas</option>
+                                    </select>
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="text-xs font-bold uppercase text-slate-500">Presupuesto</label>
+                                    <select required className="w-full p-4 bg-slate-50 border-b-2 outline-none" onChange={e => setFormData({...formData, budget: e.target.value})}>
+                                        <option value="">Rango...</option>
+                                        <option value="1500-4000">$1,500 - $4,000</option>
+                                        <option value="4000+">$4,000+</option>
+                                    </select>
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="text-xs font-bold uppercase text-slate-500">Zona</label>
+                                    <select required className="w-full p-4 bg-slate-50 border-b-2 outline-none" onChange={e => setFormData({...formData, zone: e.target.value})}>
+                                        <option value="">Zona...</option>
+                                        <option value="Malecón">Malecón</option><option value="Marina">Marina</option><option value="Zona Dorada">Zona Dorada</option>
+                                    </select>
+                                </div>
+                                <div className="md:col-span-2 lg:col-span-5">
+                                    <button type="submit" className="w-full bg-black text-white font-bold py-5 rounded-2xl text-lg tracking-widest hover:bg-slate-800 transition-colors">VER OPCIONES DISPONIBLES</button>
+                                </div>
+                            </form>
+                        </div>
+                    </section>
+
+                    {/* PROPERTIES */}
+                    <section id="destacados" className="py-24 bg-slate-50">
+                        <div className="max-w-7xl mx-auto px-6">
+                            <h2 className="text-4xl font-bold mb-16 text-center">Departamentos Destacados</h2>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+                                {properties.map(p => (
+                                    <div key={p.id} className="bg-white rounded-[2rem] overflow-hidden shadow-sm hover:shadow-xl transition-all">
+                                        <img src={p.img} className="w-full h-64 object-cover" />
+                                        <div className="p-8">
+                                            <h3 className="text-2xl font-bold mb-2">{p.name}</h3>
+                                            <p className="text-[#C5A47E] font-bold text-sm mb-4">{p.zone}</p>
+                                            <p className="text-2xl font-bold">{p.price} <span className="text-sm font-normal text-slate-400">/ noche</span></p>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* FAQ */}
+                    <section id="faq" className="py-24 max-w-3xl mx-auto px-6">
+                        <h2 className="text-3xl font-bold mb-12 text-center">Preguntas Frecuentes</h2>
+                        <div className="space-y-4">
+                            {faqs.map((faq, i) => (
+                                <div key={i} className="border border-slate-200 rounded-2xl overflow-hidden">
+                                    <button className="w-full p-6 text-left font-bold flex justify-between" onClick={() => setActiveFaq(activeFaq === i ? null : i)}>
+                                        {faq.q} <Icon name={activeFaq === i ? "chevron-up" : "chevron-down"} />
+                                    </button>
+                                    {activeFaq === i && <div className="px-6 pb-6 text-slate-500">{faq.a}</div>}
+                                </div>
+                            ))}
+                        </div>
+                    </section>
+
+                    {/* FOOTER */}
+                    <footer className="bg-black text-slate-500 py-20 px-6 text-center border-t border-white/5">
+                        <div className="flex justify-center mb-8">
+                            <Logo scrolled={false} />
+                        </div>
+                        <p className="max-w-md mx-auto mb-8">Curaduría de propiedades exclusivas en Mazatlán. Calidad y diseño en cada reserva.</p>
+                        <div className="text-white font-bold text-xl mb-4">+52 669 196 0759</div>
+                        <div className="text-[10px] tracking-[0.3em] font-bold uppercase mt-12">2026. PLAYALIFE RENTAS VACACIONALES.</div>
+                    </footer>
+
+                    {/* FLOAT WA */}
+                    <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" className="fixed bottom-10 right-10 bg-green-500 text-white p-5 rounded-full shadow-2xl hover:scale-110 transition-transform">
+                        <Icon name="message-circle" size={32} />
+                    </a>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
